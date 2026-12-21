@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2학년 생활기록부 입력 현황</title>
+<style>
+  :root {
+    --green-900: #1b5e20;
+    --green-700: #2e7d32;
+    --green-500: #43a047;
+    --green-200: #c8e6c9;
+    --green-50:  #f1f8f1;
+    --gray-300: #d9dee3;
+    --gray-500: #8a949e;
+    --gray-700: #4a5560;
+    --text: #1f2a33;
+    --bg: #f6f8f7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg);
+  }
+  header {
+    background: #fff;
+    border-bottom: 1px solid var(--gray-300);
+    padding: 24px 32px;
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  h1 { font-size: 28px; margin: 0; color: var(--green-900); }
+  .sub { margin: 4px 0 0; color: var(--gray-700); font-size: 15px; }
+  .summary { display: flex; align-items: center; gap: 16px; }
+  .summary-label { font-size: 15px; color: var(--gray-700); }
+  .summary-label strong { display: block; font-size: 18px; color: var(--text); }
+  .legend { display: flex; gap: 16px; font-size: 14px; color: var(--gray-700); margin-top: 8px; }
+  .legend span::before {
+    content: ""; display: inline-block; width: 12px; height: 12px;
+    border-radius: 3px; margin-right: 6px; vertical-align: -1px;
+  }
+  .legend .l-done::before { background: var(--green-700); }
+  .legend .l-doing::before { background: var(--green-200); }
+  .legend .l-none::before { background: var(--gray-300); }
+
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  @media (max-width: 1000px) { main { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px)  { main { grid-template-columns: 1fr; padding: 16px; } header { padding: 20px 16px; } }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--gray-300);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 16px; margin-bottom: 12px;
+    border-bottom: 1px solid var(--gray-300);
+  }
+  .card-head h2 { font-size: 22px; margin: 0; }
+  .card-head .teacher { color: var(--gray-700); font-size: 15px; }
+
+  .group-title {
+    font-size: 15px; font-weight: bold; color: var(--green-900);
+    margin: 12px 0 4px;
+  }
+  .item {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 8px 10px; border-radius: 8px;
+    border-left: 4px solid var(--gray-300);
+    margin-bottom: 6px; background: #fafbfa;
+  }
+  .item.indent { margin-left: 12px; }
+  .item.doing { border-left-color: var(--green-200); background: var(--green-50); }
+  .item.done  { border-left-color: var(--green-700); background: var(--green-50); }
+  .item { flex-wrap: wrap; }
+  .item-name { font-weight: bold; white-space: nowrap; }
+  .item-name a {
+    margin-left: 6px; font-size: 13px; font-weight: normal;
+    color: var(--green-700);
+  }
+  .checks { display: flex; gap: 10px; flex-shrink: 0; font-size: 14px; }
+  .checks label { display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
+  .checks input { width: 18px; height: 18px; accent-color: var(--green-700); cursor: pointer; margin: 0; }
+
+  .ring { display: block; }
+  .ring .track { stroke: var(--gray-300); }
+  .ring .bar { stroke: var(--green-700); transition: stroke-dashoffset .4s ease; }
+  .ring text { font-weight: bold; fill: var(--text); }
+
+  footer {
+    max-width: 1200px; margin: 0 auto; padding: 0 32px 32px;
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--gray-500); font-size: 14px; flex-wrap: wrap; gap: 12px;
+  }
+  footer button {
+    font: inherit; font-size: 14px; padding: 6px 14px;
+    border: 1px solid var(--gray-300); border-radius: 6px;
+    background: #fff; color: var(--gray-700); cursor: pointer;
+  }
+  footer button:hover { border-color: var(--green-700); color: var(--green-700); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>2학년 생활기록부 입력 현황</h1>
+      <p class="sub">반별로 항목의 입력 상태를 체크하세요. 체크한 내용은 이 브라우저에 자동 저장됩니다.</p>
+      <div class="legend">
+        <span class="l-done">입력 완료</span>
+        <span class="l-doing">입력 중</span>
+        <span class="l-none">미입력</span>
+      </div>
+    </div>
+    <div class="summary">
+      <div id="totalRing"></div>
+      <div class="summary-label">2학년 전체 평균<strong id="totalText">0%</strong></div>
+    </div>
+  </div>
+</header>
+
+<main id="cards"></main>
+
+<footer>
+  <span id="savedAt">아직 저장된 기록이 없습니다.</span>
+  <button type="button" id="resetBtn">모든 체크 초기화</button>
+</footer>
+
+<script>
+  // ---- 가상 자료 ----
+  const CLASSES = [
+    { id: "c1", name: "2학년 1반", teacher: "김하늘 선생님" },
+    { id: "c2", name: "2학년 2반", teacher: "이바다 선생님" },
+    { id: "c3", name: "2학년 3반", teacher: "박초록 선생님" },
+    { id: "c4", name: "2학년 4반", teacher: "최나무 선생님" },
+    { id: "c5", name: "2학년 5반", teacher: "정새봄 선생님" },
+    { id: "c6", name: "2학년 6반", teacher: "한여름 선생님" }
+  ];
+
+  // 도움말 링크는 가상 예시 주소 (나중에 실제 주소로 교체)
+  const GROUPS = [
+    {
+      title: "창의적 체험활동",
+      items: [
+        { id: "autonomy", name: "자율·자치", help: "https://example.com/guide/autonomy" },
+        { id: "career",   name: "진로",      help: "https://example.com/guide/career" },
+        { id: "club",     name: "동아리",    help: "https://example.com/guide/club" }
+      ]
+    },
+    {
+      title: "행동특성 및 종합의견",
+      items: [
+        { id: "behavior", name: "행동특성 및 종합의견", help: "https://example.com/guide/behavior" }
+      ],
+      single: true
+    }
+  ];
+  const ALL_ITEMS = GROUPS.flatMap(g => g.items);
+
+  // ---- 저장 ----
+  const STORE_KEY = "grade2-record-checker-v1";
+  let state = load();
+
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (saved && saved.status) return saved;
+    } catch (e) {}
+    return { status: {}, savedAt: null };
+  }
+  function save() {
+    state.savedAt = new Date().toISOString();
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    showSavedAt();
+  }
+  function getStatus(classId, itemId) {
+    return (state.status[classId] || {})[itemId] || "none";
+  }
+  function setStatus(classId, itemId, value) {
+    if (!state.status[classId]) state.status[classId] = {};
+    state.status[classId][itemId] = value;
+    save();
+  }
+
+  // ---- 진행률 ----
+  function classPercent(classId) {
+    const done = ALL_ITEMS.filter(it => getStatus(classId, it.id) === "done").length;
+    return Math.round(done / ALL_ITEMS.length * 100);
+  }
+  function totalPercent() {
+    const sum = CLASSES.reduce((acc, c) => acc + classPercent(c.id), 0);
+    return Math.round(sum / CLASSES.length);
+  }
+
+  function ringSvg(percent, size) {
+    const stroke = size * 0.12;
+    const r = (size - stroke) / 2;
+    const circ = 2 * Math.PI * r;
+    const offset = circ * (1 - percent / 100);
+    return `
+      <svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="진행률 ${percent}%">
+        <circle class="track" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke-width="${stroke}"/>
+        <circle class="bar" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke-width="${stroke}"
+          stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"
+          transform="rotate(-90 ${size/2} ${size/2})"/>
+        <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${size * 0.24}">${percent}%</text>
+      </svg>`;
+  }
+
+  // ---- 화면 그리기 ----
+  function itemHtml(c, it, indent) {
+    const st = getStatus(c.id, it.id);
+    return `
+      <div class="item ${indent ? "indent" : ""} ${st}" data-class="${c.id}" data-item="${it.id}">
+        <span class="item-name">${it.name}<a href="${it.help}" target="_blank" rel="noopener noreferrer">도움말</a></span>
+        <span class="checks">
+          <label><input type="checkbox" data-value="doing" ${st === "doing" ? "checked" : ""}>입력 중</label>
+          <label><input type="checkbox" data-value="done" ${st === "done" ? "checked" : ""}>입력 완료</label>
+        </span>
+      </div>`;
+  }
+
+  function render() {
+    document.getElementById("cards").innerHTML = CLASSES.map(c => `
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>${c.name}</h2>
+            <div class="teacher">담임 ${c.teacher}</div>
+          </div>
+          <div class="class-ring" data-class="${c.id}">${ringSvg(classPercent(c.id), 84)}</div>
+        </div>
+        ${GROUPS.map(g => g.single
+          ? g.items.map(it => itemHtml(c, it, false)).join("")
+          : `<div class="group-title">${g.title}</div>` + g.items.map(it => itemHtml(c, it, true)).join("")
+        ).join("")}
+      </section>`).join("");
+    updateProgress();
+  }
+
+  function updateProgress() {
+    document.querySelectorAll(".class-ring").forEach(el => {
+      el.innerHTML = ringSvg(classPercent(el.dataset.class), 84);
+    });
+    const t = totalPercent();
+    document.getElementById("totalRing").innerHTML = ringSvg(t, 96);
+    document.getElementById("totalText").textContent = t + "%";
+  }
+
+  function showSavedAt() {
+    const el = document.getElementById("savedAt");
+    if (!state.savedAt) { el.textContent = "아직 저장된 기록이 없습니다."; return; }
+    const d = new Date(state.savedAt);
+    el.textContent = "마지막 저장: " + d.toLocaleString("ko-KR");
+  }
+
+  // ---- 체크 박스 동작: 입력 중 / 입력 완료 중 하나만 ----
+  document.getElementById("cards").addEventListener("change", e => {
+    const box = e.target;
+    if (box.type !== "checkbox") return;
+    const row = box.closest(".item");
+    const value = box.checked ? box.dataset.value : "none";
+    row.querySelectorAll("input").forEach(other => {
+      if (other !== box) other.checked = false;
+    });
+    row.classList.remove("none", "doing", "done");
+    row.classList.add(value);
+    setStatus(row.dataset.class, row.dataset.item, value);
+    updateProgress();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (!confirm("모든 반의 체크를 지울까요? 되돌릴 수 없습니다.")) return;
+    state = { status: {}, savedAt: null };
+    localStorage.removeItem(STORE_KEY);
+    render();
+    showSavedAt();
+  });
+
+  render();
+  showSavedAt();
+</script>
+</body>
+</html>
